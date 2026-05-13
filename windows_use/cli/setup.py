@@ -7,6 +7,7 @@ Creates a React/Vue-style interactive setup when .windows-use is missing.
 from __future__ import annotations
 
 import os
+from importlib import import_module
 
 from prompt_toolkit.styles import Style
 from rich.console import Console
@@ -53,6 +54,36 @@ def _clear_screen() -> None:
 
 # Green pointer for questionary select prompts
 _SELECT_STYLE = Style([("pointer", "fg:green"), ("highlighted", "fg:green")])
+
+_PROVIDER_EXTRAS = {
+    "anthropic": "anthropic",
+    "azure_openai": "azure-openai",
+    "cerebras": "cerebras",
+    "deepseek": "deepseek",
+    "google": "google",
+    "groq": "groq",
+    "litellm": "litellm",
+    "mistral": "mistral",
+    "nvidia": "nvidia",
+    "ollama": "ollama",
+    "open_router": "open-router",
+    "openai": "openai",
+    "perplexity": "perplexity",
+    "vllm": "vllm",
+}
+
+
+def _load_provider_class(provider: str, module_name: str, class_name: str):
+    try:
+        module = import_module(module_name)
+    except ImportError as exc:
+        extra = _PROVIDER_EXTRAS.get(provider, provider)
+        display = get_provider_display(provider)
+        raise ImportError(
+            f"{display} support is optional. Install it with: "
+            f'pip install "windows-use[{extra}]"'
+        ) from exc
+    return getattr(module, class_name)
 
 
 def run_setup() -> dict[str, str]:
@@ -360,58 +391,74 @@ def create_llm(provider: str, model: str, api_key: str | None = None, base_url: 
         key = _env_api_key_for_provider(provider)
 
     if provider == "groq":
-        from windows_use.providers.groq import ChatGroq
+        ChatGroq = _load_provider_class(provider, "windows_use.providers.groq", "ChatGroq")
 
         return ChatGroq(model=model, api_key=key, base_url=base_url)
     if provider == "openai":
-        from windows_use.providers.openai import ChatOpenAI
+        ChatOpenAI = _load_provider_class(provider, "windows_use.providers.openai", "ChatOpenAI")
 
         return ChatOpenAI(model=model, api_key=key, base_url=base_url)
     if provider == "anthropic":
-        from windows_use.providers.anthropic import ChatAnthropic
+        ChatAnthropic = _load_provider_class(
+            provider, "windows_use.providers.anthropic", "ChatAnthropic"
+        )
 
         return ChatAnthropic(model=model, api_key=key, base_url=base_url)
     if provider == "google":
-        from windows_use.providers.google import ChatGoogle
+        ChatGoogle = _load_provider_class(provider, "windows_use.providers.google", "ChatGoogle")
 
         return ChatGoogle(model=model, api_key=key, base_url=base_url)
     if provider == "ollama":
-        from windows_use.providers.ollama import ChatOllama
+        ChatOllama = _load_provider_class(provider, "windows_use.providers.ollama", "ChatOllama")
 
         return ChatOllama(model=model, host=base_url)
     if provider == "mistral":
-        from windows_use.providers.mistral import ChatMistral
+        ChatMistral = _load_provider_class(
+            provider, "windows_use.providers.mistral", "ChatMistral"
+        )
 
         return ChatMistral(model=model, api_key=key, base_url=base_url)
     if provider == "cerebras":
-        from windows_use.providers.cerebras import ChatCerebras
+        ChatCerebras = _load_provider_class(
+            provider, "windows_use.providers.cerebras", "ChatCerebras"
+        )
 
         return ChatCerebras(model=model, api_key=key, base_url=base_url)
     if provider == "open_router":
-        from windows_use.providers.open_router import ChatOpenRouter
+        ChatOpenRouter = _load_provider_class(
+            provider, "windows_use.providers.open_router", "ChatOpenRouter"
+        )
 
         return ChatOpenRouter(model=model, api_key=key, base_url=base_url)
     if provider == "azure_openai":
-        from windows_use.providers.azure_openai import ChatAzureOpenAI
+        ChatAzureOpenAI = _load_provider_class(
+            provider, "windows_use.providers.azure_openai", "ChatAzureOpenAI"
+        )
 
         return ChatAzureOpenAI(deployment_name=model, api_key=key)
     if provider == "perplexity":
-        from windows_use.providers.perplexity import ChatPerplexity
+        ChatPerplexity = _load_provider_class(
+            provider, "windows_use.providers.perplexity", "ChatPerplexity"
+        )
 
         kwargs = {"model": model, "api_key": key}
         if base_url:
             kwargs["base_url"] = base_url
         return ChatPerplexity(**kwargs)
     if provider == "litellm":
-        from windows_use.providers.litellm import ChatLiteLLM
+        ChatLiteLLM = _load_provider_class(
+            provider, "windows_use.providers.litellm", "ChatLiteLLM"
+        )
 
         return ChatLiteLLM(model=model, api_key=key, base_url=base_url)
     if provider == "deepseek":
-        from windows_use.providers.deepseek import ChatDeepSeek
+        ChatDeepSeek = _load_provider_class(
+            provider, "windows_use.providers.deepseek", "ChatDeepSeek"
+        )
 
         return ChatDeepSeek(model=model, api_key=key, base_url=base_url)
     if provider == "nvidia":
-        from windows_use.providers.nvidia import ChatNvidia
+        ChatNvidia = _load_provider_class(provider, "windows_use.providers.nvidia", "ChatNvidia")
 
         return ChatNvidia(model=model, api_key=key, base_url=base_url)
     raise ValueError(f"Unknown provider: {provider}")

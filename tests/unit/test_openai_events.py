@@ -4,6 +4,8 @@ from unittest.mock import patch
 import pytest
 from pydantic import BaseModel
 
+pytest.importorskip("openai")
+
 from windows_use.messages import HumanMessage
 from windows_use.providers.events import LLMEvent, LLMEventType, LLMStreamEvent, LLMStreamEventType
 from windows_use.providers.openai.llm import ChatOpenAI

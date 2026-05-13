@@ -1,67 +1,44 @@
-"""
-Unified provider package for Windows-Use.
+"""Provider interfaces and lazy provider exports.
 
-Each provider lives in its own sub-package (e.g. ``providers.google``)
-and exposes all capabilities (LLM, STT, TTS) it supports.
-
-Shared base protocols and data models:
-    - ``BaseChatLLM``  — LLM provider protocol
-    - ``BaseSTT``      — Speech-to-Text provider protocol
-    - ``BaseTTS``      — Text-to-Speech provider protocol
-    - ``TokenUsage``, ``Metadata`` — LLM data models
+The core package should import without every optional provider SDK installed.
+Concrete providers are imported only when their exported class is requested.
 """
 
-# Base protocols & data models
-# LLM providers
-from windows_use.providers.anthropic import ChatAnthropic
-from windows_use.providers.azure_openai import ChatAzureOpenAI
+from importlib import import_module
+
 from windows_use.providers.base import BaseChatLLM, BaseSTT, BaseTTS
-from windows_use.providers.cerebras import ChatCerebras
-from windows_use.providers.deepseek import ChatDeepSeek
 from windows_use.providers.events import LLMEvent, LLMStreamEvent, Thinking, ToolCall
-from windows_use.providers.google import ChatGoogle, STTGoogle
-from windows_use.providers.groq import ChatGroq, STTGroq
-from windows_use.providers.litellm import ChatLiteLLM
-from windows_use.providers.mistral import ChatMistral
-from windows_use.providers.nvidia import ChatNvidia
-from windows_use.providers.ollama import ChatOllama
-from windows_use.providers.open_router import ChatOpenRouter
-
-# STT providers
-from windows_use.providers.openai import ChatOpenAI, STTOpenAI
 from windows_use.providers.views import Metadata, TokenUsage
-from windows_use.providers.vllm import ChatVLLM
 
-try:
-    from windows_use.providers.elevenlabs import STTElevenLabs
-except ImportError:
-    pass
-
-try:
-    from windows_use.providers.deepgram import STTDeepgram
-except ImportError:
-    pass
-
-# TTS providers
-from windows_use.providers.google import TTSGoogle
-from windows_use.providers.groq import TTSGroq
-from windows_use.providers.openai import TTSOpenAI
-
-try:
-    from windows_use.providers.elevenlabs import TTSElevenLabs
-except ImportError:
-    pass
-
-try:
-    from windows_use.providers.deepgram import TTSDeepgram
-except ImportError:
-    pass
-
-# Misc
-from windows_use.providers.google.tts import GOOGLE_TTS_VOICES
+_LAZY_EXPORTS = {
+    "ChatAnthropic": "windows_use.providers.anthropic",
+    "ChatAzureOpenAI": "windows_use.providers.azure_openai",
+    "ChatCerebras": "windows_use.providers.cerebras",
+    "ChatDeepSeek": "windows_use.providers.deepseek",
+    "ChatGoogle": "windows_use.providers.google",
+    "ChatGroq": "windows_use.providers.groq",
+    "ChatLiteLLM": "windows_use.providers.litellm",
+    "ChatMistral": "windows_use.providers.mistral",
+    "ChatNvidia": "windows_use.providers.nvidia",
+    "ChatOllama": "windows_use.providers.ollama",
+    "ChatOpenAI": "windows_use.providers.openai",
+    "ChatOpenRouter": "windows_use.providers.open_router",
+    "ChatPerplexity": "windows_use.providers.perplexity",
+    "ChatVLLM": "windows_use.providers.vllm",
+    "STTDeepgram": "windows_use.providers.deepgram",
+    "STTElevenLabs": "windows_use.providers.elevenlabs",
+    "STTGoogle": "windows_use.providers.google",
+    "STTGroq": "windows_use.providers.groq",
+    "STTOpenAI": "windows_use.providers.openai",
+    "TTSDeepgram": "windows_use.providers.deepgram",
+    "TTSElevenLabs": "windows_use.providers.elevenlabs",
+    "TTSGoogle": "windows_use.providers.google",
+    "TTSGroq": "windows_use.providers.groq",
+    "TTSOpenAI": "windows_use.providers.openai",
+    "GOOGLE_TTS_VOICES": "windows_use.providers.google.tts",
+}
 
 __all__ = [
-    # Base
     "BaseChatLLM",
     "BaseSTT",
     "BaseTTS",
@@ -71,31 +48,15 @@ __all__ = [
     "LLMEvent",
     "LLMStreamEvent",
     "ToolCall",
-    # LLM providers
-    "ChatAnthropic",
-    "ChatGoogle",
-    "ChatOpenAI",
-    "ChatOllama",
-    "ChatGroq",
-    "ChatMistral",
-    "ChatCerebras",
-    "ChatOpenRouter",
-    "ChatAzureOpenAI",
-    "ChatLiteLLM",
-    "ChatVLLM",
-    "ChatNvidia",
-    "ChatDeepSeek",
-    # STT providers
-    "STTOpenAI",
-    "STTGoogle",
-    "STTGroq",
-    "STTElevenLabs",
-    "STTDeepgram",
-    # TTS providers
-    "TTSOpenAI",
-    "TTSGoogle",
-    "TTSGroq",
-    "TTSElevenLabs",
-    "TTSDeepgram",
-    "GOOGLE_TTS_VOICES",
+    *_LAZY_EXPORTS,
 ]
+
+
+def __getattr__(name: str):
+    if name not in _LAZY_EXPORTS:
+        raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+
+    module = import_module(_LAZY_EXPORTS[name])
+    value = getattr(module, name)
+    globals()[name] = value
+    return value

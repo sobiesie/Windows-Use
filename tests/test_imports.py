@@ -22,15 +22,26 @@ def check_import(module_name, from_list=None):
     "module, from_list",
     [
         ("dotenv", None),
-        ("windows_use.providers.google", ["ChatGoogle"]),
-        ("windows_use.providers.anthropic", ["ChatAnthropic"]),
-        ("windows_use.providers.ollama", ["ChatOllama"]),
-        ("windows_use.providers.mistral", ["ChatMistral"]),
-        ("windows_use.providers.azure_openai", ["ChatAzureOpenAI"]),
-        ("windows_use.providers.open_router", ["ChatOpenRouter"]),
-        ("windows_use.providers.groq", ["ChatGroq"]),
+        ("windows_use.providers", ["BaseChatLLM", "LLMEvent"]),
         ("windows_use.agent", ["Agent", "Browser"]),
     ],
 )
 def test_all_imports(module, from_list):
+    assert check_import(module, from_list)
+
+
+@pytest.mark.parametrize(
+    "dependency, module, from_list",
+    [
+        ("google.genai", "windows_use.providers.google", ["ChatGoogle"]),
+        ("anthropic", "windows_use.providers.anthropic", ["ChatAnthropic"]),
+        ("ollama", "windows_use.providers.ollama", ["ChatOllama"]),
+        ("mistralai", "windows_use.providers.mistral", ["ChatMistral"]),
+        ("openai", "windows_use.providers.azure_openai", ["ChatAzureOpenAI"]),
+        ("openai", "windows_use.providers.open_router", ["ChatOpenRouter"]),
+        ("groq", "windows_use.providers.groq", ["ChatGroq"]),
+    ],
+)
+def test_optional_provider_imports(dependency, module, from_list):
+    pytest.importorskip(dependency)
     assert check_import(module, from_list)

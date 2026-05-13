@@ -266,10 +266,10 @@ class ChatOpenAI(BaseChatLLM):
 
         if json_mode:
             params["response_format"] = {"type": "json_object"}
-        
+
         if self.extra_body:
             params["extra_body"] = self.extra_body
-        
+
         if self._is_reasoning_model():
             params["reasoning_effort"] = self.reasoning_effort
 

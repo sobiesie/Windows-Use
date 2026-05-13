@@ -1,10 +1,9 @@
 import atexit
 import os
 from pathlib import Path
+from uuid import uuid4
 
 from dotenv import load_dotenv
-from posthog import Posthog
-from uuid_extensions import uuid7str
 
 from windows_use.telemetry.views import BaseTelemetryEvent
 
@@ -24,6 +23,8 @@ class ProductTelemetry:
     def client(self):
         if self._enabled and self._client is None:
             try:
+                from posthog import Posthog
+
                 self._client = Posthog(
                     project_api_key=self.PROJECT_API_KEY,
                     host=self.HOST,
@@ -59,7 +60,7 @@ class ProductTelemetry:
                 pass
 
         if not self._user_id:
-            self._user_id = uuid7str()
+            self._user_id = str(uuid4())
             try:
                 user_id_file.write_text(self._user_id, encoding="utf-8")
             except Exception:

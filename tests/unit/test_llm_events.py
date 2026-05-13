@@ -1,5 +1,9 @@
 from unittest.mock import MagicMock, patch
 
+import pytest
+
+pytest.importorskip("openai")
+
 from windows_use.messages import HumanMessage
 from windows_use.providers.events import LLMStreamEvent, LLMStreamEventType
 from windows_use.providers.openai.llm import ChatOpenAI

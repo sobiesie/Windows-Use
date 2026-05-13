@@ -41,6 +41,8 @@ Give it a task in plain English. It handles the rest.
 
 **Prerequisites:** Python 3.10+, Windows 7/8/10/11
 
+Core install:
+
 ```bash
 pip install windows-use
 ```
@@ -49,6 +51,27 @@ Or with `uv`:
 
 ```bash
 uv add windows-use
+```
+
+Install the provider SDKs you plan to use:
+
+```bash
+pip install "windows-use[openai]"
+pip install "windows-use[anthropic]"
+pip install "windows-use[google]"
+pip install "windows-use[ollama]"
+```
+
+For all bundled LLM providers:
+
+```bash
+pip install "windows-use[llm]"
+```
+
+Voice input/output is optional:
+
+```bash
+pip install "windows-use[speech]"
 ```
 
 ## ⚙️ Quick Start

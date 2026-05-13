@@ -1,5 +1,9 @@
 import time
 
+import pytest
+
+pytest.importorskip("google.genai")
+
 
 def log(msg):
     print(f"[DEBUG] {time.time():.3f}: {msg}", flush=True)
