@@ -1,7 +1,5 @@
 import time
 
-import pytest
-
 
 def check_import(module_name, from_list=None):
     print(f"Importing {module_name}...", end=" ", flush=True)
@@ -18,30 +16,15 @@ def check_import(module_name, from_list=None):
         return False
 
 
-@pytest.mark.parametrize(
-    "module, from_list",
-    [
-        ("dotenv", None),
-        ("windows_use.providers", ["BaseChatLLM", "LLMEvent"]),
-        ("windows_use.agent", ["Agent", "Browser"]),
-    ],
-)
-def test_all_imports(module, from_list):
-    assert check_import(module, from_list)
-
-
-@pytest.mark.parametrize(
-    "dependency, module, from_list",
-    [
-        ("google.genai", "windows_use.providers.google", ["ChatGoogle"]),
-        ("anthropic", "windows_use.providers.anthropic", ["ChatAnthropic"]),
-        ("ollama", "windows_use.providers.ollama", ["ChatOllama"]),
-        ("mistralai", "windows_use.providers.mistral", ["ChatMistral"]),
-        ("openai", "windows_use.providers.azure_openai", ["ChatAzureOpenAI"]),
-        ("openai", "windows_use.providers.open_router", ["ChatOpenRouter"]),
-        ("groq", "windows_use.providers.groq", ["ChatGroq"]),
-    ],
-)
-def test_optional_provider_imports(dependency, module, from_list):
-    pytest.importorskip(dependency)
-    assert check_import(module, from_list)
+def test_all_imports():
+    modules = [
+        ("windows_use", ["Desktop", "BUILTIN_TOOLS"]),
+        ("windows_use.agent", ["Desktop", "Browser"]),
+        ("windows_use.agent.desktop.service", ["Desktop"]),
+        ("windows_use.agent.tree.service", ["Tree"]),
+        ("windows_use.agent.tools.service", ["click_tool", "type_tool"]),
+        ("windows_use.uia", None),
+        ("windows_use.vdm", None),
+    ]
+    for module, from_list in modules:
+        assert check_import(module, from_list)

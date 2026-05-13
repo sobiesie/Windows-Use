@@ -8,8 +8,6 @@ from windows_use.agent.tools.service import (
     App,
     Click,
     Desktop,
-    Done,
-    Memory,
     Move,
     Scrape,
     Scroll,
@@ -45,33 +43,6 @@ class TestAgentToolsViews:
 
         with pytest.raises(ValidationError):
             App(thought=THOUGHT, mode="invalid")
-
-    def test_done_model(self):
-        done = Done(thought=THOUGHT, answer="Task completed.")
-        assert done.answer == "Task completed."
-        with pytest.raises(ValidationError):
-            Done(thought=THOUGHT, answer=123)  # type: ignore
-        with pytest.raises(ValidationError):
-            Done()  # type: ignore
-
-    def test_memory_model(self):
-        mem = Memory(thought=THOUGHT, mode="write", path="test.md", content="hello")
-        assert mem.mode == "write"
-        assert mem.path == "test.md"
-        assert mem.content == "hello"
-
-        mem_update = Memory(
-            thought=THOUGHT,
-            mode="update",
-            path="test.md",
-            operation="replace",
-            old_str="a",
-            new_str="b",
-        )
-        assert mem_update.operation == "replace"
-
-        with pytest.raises(ValidationError):
-            Memory(thought=THOUGHT, mode="invalid")
 
     @pytest.mark.parametrize(
         "loc, button, clicks, should_pass",

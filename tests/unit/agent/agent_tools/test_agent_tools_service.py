@@ -1,6 +1,5 @@
 # tests/unit/agent/agent_tools/test_agent_tools_service.py
 
-from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 import pytest
@@ -10,9 +9,6 @@ from windows_use.agent.tools.service import (
     app_tool,
     click_tool,
     desktop_tool,
-    done_tool,
-    file_tool,
-    memory_tool,
     move_tool,
     multi_edit_tool,
     multi_select_tool,
@@ -41,11 +37,6 @@ class TestAgentToolsService:
         mock.desktop_state = MagicMock()
         mock.desktop_state.tree_state = MagicMock()
         return mock
-
-    def test_done_tool(self):
-        """Test done_tool returns the response."""
-        response = "Task done"
-        assert done_tool.invoke(**{"answer": response}) == response
 
     @pytest.mark.parametrize(
         "mode, name, loc, size",
@@ -168,43 +159,3 @@ class TestAgentToolsService:
         mock_create.assert_called_once_with("NewDesktop")
         assert "Created desktop: 'NewDesktop'" in result
 
-    def test_memory_tool_write(self, tmp_path):
-        """Test memory_tool write mode."""
-        memory_dir = tmp_path / "memories"
-        memory_dir.mkdir()
-        with patch("windows_use.agent.tools.service.memory_path", memory_dir):
-            result = memory_tool.invoke(**{"mode": "write", "path": "test.md", "content": "data"})
-            assert "test.md created" in result
-            assert (memory_dir / "test.md").read_text() == "data"
-
-    def test_file_tool_exists(self):
-        """Test file_tool exists mode."""
-        result = file_tool.invoke(**{"mode": "exists", "path": str(Path(__file__).resolve())})
-        assert "Path exists: True" in result
-
-    def test_file_tool_exists_missing(self):
-        """Test file_tool exists for non-existent path."""
-        result = file_tool.invoke(**{"mode": "exists", "path": "nonexistent_file_xyz_123"})
-        assert "Path exists: False" in result
-
-    def test_file_tool_write_read(self, tmp_path):
-        """Test file_tool write and read."""
-        test_file = tmp_path / "test.txt"
-        write_result = file_tool.invoke(
-            **{"mode": "write", "path": str(test_file), "content": "hello"}
-        )
-        assert "Wrote" in write_result
-        read_result = file_tool.invoke(**{"mode": "read", "path": str(test_file)})
-        assert "hello" in read_result
-
-    def test_file_tool_list(self, tmp_path):
-        """Test file_tool list mode."""
-        (tmp_path / "file1.txt").write_text("a")
-        (tmp_path / "subdir").mkdir()
-        result = file_tool.invoke(**{"mode": "list", "path": str(tmp_path)})
-        assert "-" in result  # file type indicator
-        assert "d" in result  # directory type indicator
-        assert "file1.txt" in result
-        assert "subdir" in result
-        assert "Size" in result
-        assert "Modified" in result

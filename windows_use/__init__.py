@@ -1,20 +1,17 @@
-"""Public exports for Windows-Use.
-
-Imports are resolved lazily so lightweight modules can be used without
-initializing the Windows automation stack.
-"""
+"""Windows automation primitives for child-process integrations."""
 
 from importlib import import_module
 
 _LAZY_EXPORTS = {
-    "Agent": ("windows_use.agent", "Agent"),
-    "Browser": ("windows_use.agent", "Browser"),
-    "AgentEvent": ("windows_use.agent", "AgentEvent"),
-    "EventType": ("windows_use.agent", "EventType"),
-    "Event": ("windows_use.agent", "Event"),
-    "BaseEventSubscriber": ("windows_use.agent", "BaseEventSubscriber"),
-    "ConsoleEventSubscriber": ("windows_use.agent", "ConsoleEventSubscriber"),
-    "FileEventSubscriber": ("windows_use.agent", "FileEventSubscriber"),
+    "Browser": ("windows_use.agent.desktop.views", "Browser"),
+    "BUILTIN_TOOLS": ("windows_use.agent.tools", "BUILTIN_TOOLS"),
+    "Desktop": ("windows_use.agent.desktop.service", "Desktop"),
+    "DesktopState": ("windows_use.agent.desktop.views", "DesktopState"),
+    "Size": ("windows_use.agent.desktop.views", "Size"),
+    "Status": ("windows_use.agent.desktop.views", "Status"),
+    "Tool": ("windows_use.tools", "Tool"),
+    "Tree": ("windows_use.agent.tree.service", "Tree"),
+    "Window": ("windows_use.agent.desktop.views", "Window"),
 }
 
 __all__ = list(_LAZY_EXPORTS)

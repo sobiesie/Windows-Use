@@ -1,7 +1,7 @@
 [project]
 name = "windows-use"
 version = "0.8.1"
-description = "An AI Agent that interacts with Windows OS at GUI level."
+description = "Windows GUI automation primitives for child-process integrations."
 authors = [
     { name = "Jeomon George", email = "jeogeoalukka@gmail.com" }
 ]
@@ -9,7 +9,7 @@ readme = "README.md"
 license = 'MIT'
 license-files = ["LICENSE"]
 urls = { homepage = "https://github.com/CursorTouch" }
-keywords = ["windows", "agent", "ai", "desktop","ai agent","automation"]
+keywords = ["windows", "desktop", "automation", "uia", "child-process"]
 requires-python = ">=3.10"
 classifiers = [
     "Development Status :: 4 - Beta",
@@ -23,62 +23,22 @@ classifiers = [
 
 dependencies = [
     "comtypes>=1.4.14",
-    "cryptography>=44.0.0",
     "fuzzywuzzy>=0.18.0",
     "markdownify>=1.1.0",
     "pillow>=11.2.1",
-    "prompt-toolkit>=3.0.0",
     "psutil>=7.0.0",
     "pydantic>=2.11.7",
-    "python-dotenv>=1.0.0",
     "python-levenshtein>=0.27.1",
     "pywin32>=311",
     "requests>=2.32.0",
-    "typer>=0.15.0",
-    "questionary>=2.0.0",
-    "rich>=14.0.0",
     "tabulate>=0.9.0",
 ]
 
-[project.scripts]
-windows-use = "windows_use.cli.__main__:main"
-
 [project.optional-dependencies]
-anthropic = ["anthropic>=0.68.1"]
-azure-openai = ["openai>=1.93.0"]
-cerebras = ["cerebras-cloud-sdk>=1.50.1"]
-deepseek = ["openai>=1.93.0"]
-google = ["google-genai>=1.45.0"]
-groq = ["groq>=0.29.0"]
-litellm = ["litellm>=1.72.0"]
-mistral = ["mistralai>=1.9.11"]
-nvidia = ["openai>=1.93.0"]
-ollama = ["ollama>=0.5.1"]
-openai = ["openai>=1.93.0"]
-open-router = ["openai>=1.93.0"]
-perplexity = ["httpx>=0.28.1"]
-telemetry = ["posthog>=6.7.8"]
-vllm = ["openai>=1.93.0"]
-llm = [
-    "anthropic>=0.68.1",
-    "cerebras-cloud-sdk>=1.50.1",
-    "google-genai>=1.45.0",
-    "groq>=0.29.0",
-    "httpx>=0.28.1",
-    "litellm>=1.72.0",
-    "mistralai>=1.9.11",
-    "ollama>=0.5.1",
-    "openai>=1.93.0",
-]
 dev = [
     "pytest>=8.4.1",
     "pytest-asyncio>=0.24.0",
     "ruff>=0.12.1",
-]
-speech = [
-    "pyaudio>=0.2.14",
-    "elevenlabs>=2.35.0",
-    "deepgram-sdk>=4.0,<5.0",
 ]
 
 [build-system]
